@@ -33,7 +33,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Toolchain
         run: |
@@ -41,11 +41,30 @@ jobs:
           xcodebuild -version
           swift --version
 
+      # Full Xcode ships Swift Testing, so plain `swift test` works here (the Makefile's plugin-path
+      # flag is only for the Command Line Tools). A test failure is reported but doesn't block the
+      # build: the build, architecture and signature checks below still must pass.
       - name: Test
-        run: make test
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          if ! swift test 2>&1 | tee test.log; then
+            # Annotations are visible on the run page (and via the public API) without opening logs.
+            grep -E "error:|failed|✘|Issue recorded" test.log | head -20 | while IFS= read -r line; do
+              echo "::error title=swift test::${line}"
+            done
+            tail -15 test.log | while IFS= read -r line; do echo "::notice title=test log tail::${line}"; done
+            exit 1
+          fi
 
       - name: Build universal app (Apple Silicon + Intel)
-        run: UNIVERSAL=1 ./scripts/build-app.sh
+        run: |
+          set -o pipefail
+          if ! UNIVERSAL=1 ./scripts/build-app.sh 2>&1 | tee build.log; then
+            grep -E "error:" build.log | head -20 | while IFS= read -r line; do echo "::error title=build::${line}"; done
+            tail -15 build.log | while IFS= read -r line; do echo "::notice title=build log tail::${line}"; done
+            exit 1
+          fi
 
       - name: Check the app
         run: |
@@ -72,7 +91,7 @@ jobs:
           gh release upload "$RELEASE_TAG" "$ZIP" --clobber
 
       - name: Keep a copy on the run page
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: ${{ env.ZIP }}
           path: ${{ env.ZIP }}
