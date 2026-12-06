@@ -53,7 +53,7 @@ jobs:
             # One annotation per failing expectation, so the build step's errors still fit in
             # GitHub's annotation limit. (registryReadMatchesPmset fails on CI VMs, which don't
             # report SleepDisabled through pmset.)
-            grep -E "recorded an issue" test.log | head -5 | while IFS= read -r line; do
+            { grep -E "recorded an issue" test.log || true; } | head -5 | while IFS= read -r line; do
               echo "::warning title=swift test::${line}"
             done
             exit 1
@@ -62,8 +62,8 @@ jobs:
       - name: Build universal app (Apple Silicon + Intel)
         run: |
           set -o pipefail
-          if ! UNIVERSAL=1 ./scripts/build-app.sh 2>&1 | tee build.log; then
-            grep -E "error:" build.log | head -8 | while IFS= read -r line; do echo "::error title=build::${line}"; done
+          if ! UNIVERSAL=1 bash ./scripts/build-app.sh 2>&1 | tee build.log; then
+            { grep -E "error:" build.log || true; } | head -8 | while IFS= read -r line; do echo "::error title=build::${line}"; done
             tail -8 build.log | while IFS= read -r line; do echo "::warning title=build log tail::${line}"; done
             exit 1
           fi
