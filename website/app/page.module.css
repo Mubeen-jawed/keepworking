@@ -5,7 +5,7 @@
   flex-direction: column;
   overflow: hidden;
   --gutter: clamp(1.25rem, 4.5vw, 4.5rem);
-  padding: 0 var(--gutter);
+  padding: 0 var(--gutter) clamp(1rem, 4vh, 3rem);
 }
 
 .lamp {
@@ -16,28 +16,6 @@
   aspect-ratio: 1;
   background: radial-gradient(closest-side, rgb(242 200 121 / 0.42), rgb(242 200 121 / 0.14) 55%, transparent);
   pointer-events: none;
-}
-
-.desk {
-  position: relative;
-  flex: none;
-  display: block;
-  width: calc(100% + 2 * var(--gutter));
-  height: clamp(44px, 11vh, 150px);
-  margin: clamp(0.5rem, 2.5vh, 2.5rem) calc(-1 * var(--gutter)) 0;
-  pointer-events: none;
-}
-
-.deskTop {
-  fill: var(--matcha-deep);
-}
-
-.deskEdge {
-  fill: none;
-  stroke: rgb(34 38 26 / 0.35);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-  stroke-linecap: round;
 }
 
 .header {
@@ -142,7 +120,7 @@
   /* The photo is 16:10 plus its paper border and caption: cap its width so its height fits. */
   .media {
     width: 100%;
-    max-width: calc((100dvh - 12.5rem - 11vh) * 1.42);
+    max-width: calc((100dvh - 12.5rem) * 1.42);
     justify-self: center;
   }
 }
@@ -166,11 +144,6 @@
     bottom: 4vh;
     right: -40vw;
     width: 140vw;
-  }
-
-  .desk {
-    height: 72px;
-    margin-top: 0.5rem;
   }
 
   .media {

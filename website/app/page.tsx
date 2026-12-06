@@ -10,7 +10,7 @@ const VIDEO_SRC: string | null = null;
 export default function Home() {
   return (
     <div className={styles.page}>
-      {/* the page is the desk: warm lamp light on the wall, a tabletop along the bottom */}
+      {/* warm lamp light on the wall */}
       <div className={styles.lamp} aria-hidden="true" />
 
       <header className={styles.header}>
@@ -28,15 +28,23 @@ export default function Home() {
             Your agent{" "}
             <span className={styles.mark}>
               keeps working.
-              <svg className={styles.underline} viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true">
-                <path pathLength={1} d="M4 12c38-6 74-8 112-6 33 2 54 6 88 4 30-2 58-6 92-4" />
+              <svg
+                className={styles.underline}
+                viewBox="0 0 300 18"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  pathLength={1}
+                  d="M4 12c38-6 74-8 112-6 33 2 54 6 88 4 30-2 58-6 92-4"
+                />
               </svg>
             </span>
           </h1>
 
           <p className={styles.lede}>
-            A tiny switch in your menu bar or tray. Flip it on and your laptop stays awake with the lid shut, so
-            Claude Code, Codex and every other agent finish the job while it rides in your bag.
+            Keep working with claude, codex or any AI agent even when your
+            laptop is sleeping.
           </p>
 
           <DownloadButtons />
@@ -46,11 +54,6 @@ export default function Home() {
           <VideoSlot src={VIDEO_SRC} />
         </div>
       </main>
-
-      <svg className={styles.desk} viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
-        <path className={styles.deskTop} d="M0 22 C 240 14, 520 30, 760 20 S 1220 12, 1440 24 V260 H0 Z" />
-        <path className={styles.deskEdge} d="M0 22 C 240 14, 520 30, 760 20 S 1220 12, 1440 24" />
-      </svg>
     </div>
   );
 }
