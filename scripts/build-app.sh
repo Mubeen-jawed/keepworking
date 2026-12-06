@@ -6,14 +6,21 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-# UNIVERSAL=1 builds one app that runs on both Apple Silicon and Intel Macs (needs full Xcode).
-arch_args=()
+# UNIVERSAL=1 builds one app that runs on both Apple Silicon and Intel Macs: each architecture
+# is compiled separately, then merged with lipo.
 if [ "${UNIVERSAL:-0}" = "1" ]; then
-    arch_args=(--arch arm64 --arch x86_64)
+    slices=()
+    for arch in arm64 x86_64; do
+        swift build -c release --product Sleepless --arch "$arch"
+        slices+=("$(swift build -c release --arch "$arch" --show-bin-path)/Sleepless")
+    done
+    bin_dir=.build/universal
+    mkdir -p "$bin_dir"
+    lipo -create "${slices[@]}" -output "$bin_dir/Sleepless"
+else
+    swift build -c release --product Sleepless
+    bin_dir=$(swift build -c release --show-bin-path)
 fi
-
-swift build -c release --product Sleepless ${arch_args[@]+"${arch_args[@]}"}
-bin_dir=$(swift build -c release ${arch_args[@]+"${arch_args[@]}"} --show-bin-path)
 
 rm -rf build/Sleepless.app
 mkdir -p build/Sleepless.app/Contents/MacOS build/Sleepless.app/Contents/Resources
