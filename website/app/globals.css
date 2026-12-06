@@ -1,0 +1,73 @@
+:root {
+  --matcha: #c3c49a;
+  --matcha-deep: #b0b283;
+  --moss: #22261a;
+  --moss-soft: #40452d;
+  --clay: #a8481f;
+  --clay-deep: #873716;
+  --on-clay: #fff3e6;
+  --paper: #efe8d4;
+  --tape: rgb(233 214 160 / 0.82);
+  --night: #2a2b21;
+
+  --font-display: var(--font-young-serif), "Iowan Old Style", Georgia, serif;
+  --font-text: var(--font-bricolage), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--moss-soft) var(--matcha);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--matcha);
+  color: var(--moss);
+  font-family: var(--font-text);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Lo-fi film grain over everything. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.32;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.13 0 0 0 0 0.15 0 0 0 0 0.1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--clay);
+  color: var(--on-clay);
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--clay);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+h1,
+p {
+  margin: 0;
+}

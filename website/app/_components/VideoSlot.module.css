@@ -1,0 +1,287 @@
+.sheet {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  padding: clamp(0.7rem, 1.2vw, 1rem) clamp(0.7rem, 1.2vw, 1rem) 0;
+  transform: rotate(1.4deg);
+}
+
+.paper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--paper);
+  border-radius: 26px 20px 28px 22px / 22px 26px 20px 28px;
+  filter: url(#kw-paper) drop-shadow(0 26px 30px rgb(34 38 26 / 0.32)) drop-shadow(0 2px 1px rgb(34 38 26 / 0.12));
+}
+
+.filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.tape {
+  position: absolute;
+  top: -14px;
+  width: 104px;
+  height: 30px;
+  z-index: 2;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px rgb(34 38 26 / 0.14));
+}
+
+.tape path {
+  fill: var(--tape);
+}
+
+.tapeLeft {
+  left: 9%;
+  transform: rotate(-7deg);
+}
+
+.tapeRight {
+  right: 8%;
+  transform: rotate(5deg);
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 16px 12px 15px 13px;
+  overflow: hidden;
+  background: var(--night);
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.caption {
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+  color: var(--moss-soft);
+  text-align: center;
+  padding: 0.85rem 1rem 1rem;
+  letter-spacing: 0.01em;
+}
+
+/* ── Placeholder scene ─────────────────────────────────────────────── */
+
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.window {
+  fill: #34362a;
+  stroke: #5b5e45;
+  stroke-width: 3;
+}
+
+.mullion {
+  stroke: #5b5e45;
+  stroke-width: 3;
+}
+
+.moon {
+  fill: #ead9a6;
+}
+
+.star {
+  fill: #ead9a6;
+  opacity: 0.7;
+}
+
+.stem {
+  fill: none;
+  stroke: #7d8455;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.leaf {
+  fill: #8b935f;
+}
+
+.pot {
+  fill: #a8481f;
+}
+
+.desk {
+  fill: none;
+  stroke: #6a6c50;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.laptopBase {
+  fill: #8f9172;
+}
+
+.laptopLid {
+  fill: #a9ab8a;
+}
+
+.hinge {
+  fill: none;
+  stroke: #8f9172;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.seam {
+  stroke: #f2c879;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  animation: breathe 3.6s ease-in-out infinite;
+}
+
+.pool {
+  fill: #e9b15c;
+  opacity: 0.22;
+}
+
+.thread {
+  fill: none;
+  stroke: #efe8d4;
+  stroke-width: 1.5;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.mug {
+  fill: #efe8d4;
+  stroke: #efe8d4;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.steam path {
+  fill: none;
+  stroke: #efe8d4;
+  stroke-width: 0.85;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: steam 4.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.steam path:nth-child(2) {
+  animation-delay: -1.4s;
+}
+
+.steam path:nth-child(3) {
+  animation-delay: -2.8s;
+}
+
+@keyframes steam {
+  0% {
+    opacity: 0;
+    transform: translateY(0.8px);
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-3.4px) translateX(0.6px);
+  }
+}
+
+.led {
+  fill: #e9b15c;
+  animation: breathe 3.6s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.terminal {
+  position: absolute;
+  left: 31%;
+  bottom: 38%;
+  width: min(15.5rem, 42%);
+  padding: 0.7rem 0.85rem 0.75rem;
+  border-radius: 10px 8px 11px 9px;
+  background: rgb(239 232 212 / 0.94);
+  color: var(--moss);
+  font-family: var(--font-mono);
+  font-size: clamp(0.62rem, 0.95vw, 0.8rem);
+  line-height: 1.55;
+  transform: rotate(-2.2deg);
+  box-shadow: 0 14px 24px -16px rgb(0 0 0 / 0.7);
+}
+
+.terminal p {
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.prompt {
+  color: var(--clay);
+}
+
+.progress {
+  color: var(--moss-soft);
+}
+
+.caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 0.3em;
+  vertical-align: -0.15em;
+  background: var(--moss);
+  animation: blink 1.1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.placeholder {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.7rem;
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: rgb(239 232 212 / 0.62);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steam path,
+  .led,
+  .seam,
+  .caret {
+    animation: none;
+  }
+  .steam path {
+    opacity: 0.8;
+  }
+}
