@@ -11,6 +11,17 @@ Sleepless puts a cup in your menu bar. It steams while sleep is prevented, so yo
 
 ## Install
 
+**Quickest:** paste this in Terminal. It downloads the latest build, installs it in Applications and opens it:
+
+```sh
+curl -fsSL https://keepworking.revenuelyft.com/install-mac.sh | bash
+```
+
+GitHub Actions builds that copy (`.github/workflows/macos.yml`) as a universal app for Apple Silicon and Intel, and publishes it to the `macos-latest` release. It's signed ad hoc, not notarized. That's fine for a Terminal install, but a zip downloaded in a browser would be blocked by Gatekeeper.
+
+**Or build it yourself:**
+
+
 Needs macOS 14 or later and the Xcode Command Line Tools (`xcode-select --install`). Full Xcode isn't required.
 
 ```bash

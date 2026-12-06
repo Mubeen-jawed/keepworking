@@ -1,0 +1,79 @@
+# Builds the macOS app on GitHub's Macs and publishes it as a release asset at a fixed URL:
+#   https://github.com/<owner>/<repo>/releases/download/macos-latest/keepworking-macos.zip
+# The website's install-mac.sh downloads from there.
+#
+# Runs when the Mac app's code changes on main, or by hand from the Actions tab ("Run workflow").
+name: macOS app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Sources/**"
+      - "Tests/**"
+      - "Resources/**"
+      - "Package.swift"
+      - "scripts/build-app.sh"
+      - ".github/workflows/macos.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write # to publish the release asset
+
+concurrency:
+  group: macos-app
+  cancel-in-progress: true
+
+env:
+  RELEASE_TAG: macos-latest
+  ZIP: keepworking-macos.zip
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+
+      - name: Test
+        run: make test
+
+      - name: Build universal app (Apple Silicon + Intel)
+        run: UNIVERSAL=1 ./scripts/build-app.sh
+
+      - name: Check the app
+        run: |
+          app=build/Sleepless.app
+          lipo -archs "$app/Contents/MacOS/Sleepless" | tee /dev/stderr | grep -q arm64
+          lipo -archs "$app/Contents/MacOS/Sleepless" | grep -q x86_64
+          codesign --verify --strict "$app"
+
+      - name: Zip
+        run: ditto -c -k --keepParent build/Sleepless.app "$ZIP"
+
+      - name: Publish to the "${{ env.RELEASE_TAG }}" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Latest macOS build of keepworking (commit ${GITHUB_SHA::7}).
+
+          Install: curl -fsSL https://keepworking.revenuelyft.com/install-mac.sh | bash"
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --title "keepworking for macOS" --notes "$notes" --target "$GITHUB_SHA" --latest=false
+          else
+            gh release edit "$RELEASE_TAG" --notes "$notes"
+          fi
+          gh release upload "$RELEASE_TAG" "$ZIP" --clobber
+
+      - name: Keep a copy on the run page
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ZIP }}
+          path: ${{ env.ZIP }}
+          retention-days: 14

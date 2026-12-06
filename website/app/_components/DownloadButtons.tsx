@@ -1,8 +1,8 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { siApple, siLinux } from "simple-icons";
-import { downloads, type Platform } from "../downloads";
+import { downloads, type Download, type Platform } from "../downloads";
 import styles from "./DownloadButtons.module.css";
 
 function detectPlatform(): Platform | null {
@@ -37,55 +37,111 @@ function PlatformIcon({ platform }: { platform: Platform }) {
   );
 }
 
+function useCopy() {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 2200);
+    return () => clearTimeout(t);
+  }, [copied]);
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+    } catch {
+      setCopied(false); // the command stays on screen to copy by hand
+    }
+  };
+  return { copied, copy };
+}
+
+function CommandLine({ command, copied, onCopy }: { command: string; copied: boolean; onCopy: () => void }) {
+  return (
+    <div className={styles.command}>
+      <code className={styles.code}>{command}</code>
+      <button type="button" className={styles.copy} onClick={onCopy}>
+        {copied ? "Copied" : "Copy"}
+      </button>
+    </div>
+  );
+}
+
 export function DownloadButtons() {
   const detected = useDetectedPlatform();
-  const detectedDownload = downloads.find((d) => d.platform === detected);
+  const [chosen, setChosen] = useState<Platform | null>(null);
+  const { copied, copy } = useCopy();
+  const shown: Download | undefined = downloads.find((d) => d.platform === (chosen ?? detected));
 
   return (
     <div className={styles.wrap}>
       <ul className={styles.buttons} aria-label="Download keepworking">
         {downloads.map((d) => {
-          const primary = d.platform === detected && d.href !== null;
+          const available = d.href !== null || Boolean(d.command);
+          const primary = d.platform === detected && available;
           const content = (
             <>
               <span className={styles.icon}>
                 <PlatformIcon platform={d.platform} />
               </span>
               <span className={styles.text}>
-                <span className={styles.small}>{d.href ? "Download for" : "Coming soon"}</span>
+                <span className={styles.small}>
+                  {d.href ? "Download for" : d.command ? (copied && shown === d ? "Copied for" : "Install on") : "Coming soon"}
+                </span>
                 <span className={styles.name}>{d.name}</span>
               </span>
             </>
           );
-          return (
-            <li key={d.platform}>
-              {d.href ? (
-                <a
-                  className={`${styles.button} ${primary ? styles.primary : ""}`}
-                  href={d.href}
-                  download={d.fileName}
-                  aria-label={`Download keepworking for ${d.name}`}
-                >
-                  {content}
-                </a>
-              ) : (
-                <span className={`${styles.button} ${styles.soon}`} aria-disabled="true" aria-label={`keepworking for ${d.name}: coming soon`}>
-                  {content}
-                </span>
-              )}
-            </li>
-          );
+          let control;
+          if (d.href) {
+            control = (
+              <a
+                className={`${styles.button} ${primary ? styles.primary : ""}`}
+                href={d.href}
+                download={d.fileName}
+                aria-label={`Download keepworking for ${d.name}`}
+              >
+                {content}
+              </a>
+            );
+          } else if (d.command) {
+            const command = d.command;
+            control = (
+              <button
+                type="button"
+                className={`${styles.button} ${primary ? styles.primary : ""}`}
+                onClick={() => {
+                  setChosen(d.platform);
+                  void copy(command);
+                }}
+                aria-label={`Copy the keepworking install command for ${d.name}`}
+              >
+                {content}
+              </button>
+            );
+          } else {
+            control = (
+              <span className={`${styles.button} ${styles.soon}`} aria-disabled="true" aria-label={`keepworking for ${d.name}: coming soon`}>
+                {content}
+              </span>
+            );
+          }
+          return <li key={d.platform}>{control}</li>;
         })}
       </ul>
-      <p className={styles.hint} aria-live="polite">
-        {detectedDownload ? (
+      <div className={styles.hint} aria-live="polite">
+        {shown ? (
           <>
-            <strong>{detectedDownload.name}:</strong> {detectedDownload.hint}
+            <p>
+              <strong>{shown.name}:</strong> {shown.hint}
+            </p>
+            {shown.command && (
+              <CommandLine command={shown.command} copied={copied} onCopy={() => void copy(shown.command!)} />
+            )}
           </>
         ) : (
-          "Open this page on your laptop to download. Windows 10 & 11 · Linux with systemd."
+          <p>Open this page on your laptop to download. Windows, macOS and Linux.</p>
         )}
-      </p>
+      </div>
     </div>
   );
 }
