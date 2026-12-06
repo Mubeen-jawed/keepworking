@@ -1,0 +1,13 @@
+.build/
+build/
+.swiftpm/
+.DS_Store
+Sleepless.xcodeproj/
+
+# Windows app
+windows/Sleepless/bin/
+windows/Sleepless/obj/
+windows/dist/
+
+# Linux app
+__pycache__/

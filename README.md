@@ -1,0 +1,125 @@
+# Sleepless
+
+A native macOS menu bar toggle for `pmset disablesleep`, which keeps your Mac awake even with the lid closed.
+
+Sleepless puts a cup in your menu bar. It steams while sleep is prevented, so you can tell at a glance whether your Mac will sleep in your bag. Click it for a menu laid out like the Wi‑Fi and Bluetooth menus, with a **Prevent Sleep** switch at the top and timers that let your Mac sleep again on their own.
+
+| Menu bar | Meaning |
+| --- | --- |
+| `cup.and.heat.waves.fill` | Sleep is prevented (`SleepDisabled 1`) |
+| `cup.and.saucer` | Your Mac sleeps normally (`SleepDisabled 0`) |
+
+## Install
+
+Needs macOS 14 or later and the Xcode Command Line Tools (`xcode-select --install`). Full Xcode isn't required.
+
+```bash
+git clone git@github.com:SuhelMakkad/sleepless.git
+```
+
+```bash
+cd sleepless && make install
+```
+
+This builds `Sleepless.app`, signs it ad hoc, copies it to `/Applications` and opens it. Choose **Open at Login** in its menu to keep it running.
+
+On macOS 27 or later you can build it with a desktop widget and a Control Center control instead; see [Widget and Control Center](#widget-and-control-center).
+
+## Timers
+
+Under **Keep Awake For**, choose how long to keep your Mac awake. Sleepless turns **Prevent Sleep** on if it’s off, and the timer starts once macOS confirms it. When the timer ends, Sleepless allows sleep again. The switch on its own still means until you turn it off.
+
+While a timer runs, the menu says when it ends (“Stays awake until 3:45 PM.”), and so does the tooltip. Choosing another duration resets the timer from now, which is why the section reads **Reset Timer For**. **Keep Awake Without a Timer** cancels the timer and leaves sleep prevented.
+
+- **Custom…** takes any duration from 1 minute to 24 hours.
+- **Edit Timer Presets…** opens a window with the menu’s durations. Remove one with its − button, or add your own of up to 24 hours; the menu holds up to eight. **Restore Defaults** brings back 30 minutes and 1, 2, 4 and 8 hours. Changes apply straight away.
+
+A timer usually ends while you’re away with the lid closed, so nobody is there to type a password. That’s why timers need **Don’t Ask for Password**, and only ever change the setting through it. The first timer explains this and offers to turn it on, with the same single administrator prompt as the menu item. If the rule doesn’t work when the timer ends, for example because another sudo rule overrides it, the timer can’t allow sleep. Sleepless never leaves a password prompt waiting for you; the menu says “Timer ended. Sleep is still prevented.” instead, and the switch turns it off as usual.
+
+While Sleepless is running, a timer counts the time that passes, so changing the clock moves its end time rather than shortening or stretching it. Whenever Sleepless sees prevention turned off, the timer is cancelled, whether that was the switch, the widget, Control Center or Terminal. Turning off **Don’t Ask for Password** during a timer cancels it too, after asking. The end time is saved, so a timer carries on if Sleepless crashes or is killed, or your Mac restarts. At the next launch, Sleepless picks it up again by the clock, or allows sleep straight away if it has already ended. Quitting Sleepless cancels the timer, and the quit alert says so.
+
+## How it changes the setting
+
+`pmset -a disablesleep` needs root, so Sleepless offers two ways to run it:
+
+- **By default**, flipping the switch shows the standard macOS administrator dialog, which runs exactly `/usr/bin/pmset -a disablesleep 1` (or `0`). macOS remembers the authorization for a few minutes.
+- **Don’t Ask for Password** (opt-in, in the menu) installs `/etc/sudoers.d/sleepless` after an explanation and one administrator prompt. The file lets your account, and only your account, run those two exact commands without a password:
+
+  ```
+  you ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1
+  ```
+
+  The install never replaces an existing file and refuses an unprotected `/etc/sudoers.d`. The rule is written to a hidden staging file that sudo ignores, checked with `visudo`, and linked into place. Then your whole sudo policy is checked, and `sudo -l` must list the rule for your account, which proves sudo loaded it. Nothing runs `pmset` during setup, so it doesn’t change sleep. If a later sudoers rule overrides it, Sleepless just falls back to asking for your password. If any step fails, the rule is removed. Choose the menu item again to remove it; Sleepless only deletes the file if it’s exactly what it wrote. Any app running as you could use the rule to change this one setting, which is why it’s off by default, and why Sleepless only uses `sudo` after you’ve turned this on.
+
+Sleepless reads the live value from the `IOPMrootDomain` registry entry (`pmset -g` shows the saved one, which macOS applies a moment later). It rechecks every few seconds and after wake, so changes made in Terminal show up too. The icon only changes once macOS confirms the new value; while a change is pending, only the switch moves.
+
+The setting belongs to macOS, not the app. It survives quitting Sleepless and restarting your Mac, so quitting while sleep is prevented asks whether to allow sleep first, however you quit. Logging out, restarting and shutting down aren't held up.
+
+## Widget and Control Center
+
+The widget build adds a **Prevent Sleep** widget for the desktop and Notification Center, and a **Prevent Sleep** control for Control Center and the menu bar. Both show whether sleep is prevented and flip it with a click. It needs macOS 27 or later, and more than the Command Line Tools:
+
+- Full Xcode 27, with its license accepted and its first-launch setup done.
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen), which generates the Xcode project from `project.yml`.
+- An Apple ID signed in to Xcode (**Settings › Apple Accounts**). A free Personal Team is enough. macOS only runs App Intents, which the widget and control use, for apps signed with a Team ID, so the ad hoc build can't include them.
+
+If `xcode-select` points at the Command Line Tools, use Xcode's own `xcodebuild` for the one-time setup:
+
+```bash
+sudo /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -license accept
+```
+
+```bash
+/Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -runFirstLaunch
+```
+
+```bash
+brew install xcodegen
+```
+
+Pick your team once so Xcode creates your signing certificate: run `make xcode-project`, open `Sleepless.xcodeproj`, select the **Sleepless** target, and choose your team under **Signing & Capabilities**. From then on the build reads the Team ID from that signing certificate. If you have valid certificates for more than one team, set `DEVELOPMENT_TEAM` to the Team ID to sign with. Then:
+
+```bash
+make install-widgets
+```
+
+This builds with Xcode, replaces `/Applications/Sleepless.app`, stops the old widget extension, and opens the app. The menu bar item works the same as in the default build.
+
+To add them:
+
+- **Widget:** Control-click the desktop, choose **Edit Widgets…**, search for Sleepless, and add **Prevent Sleep** to the desktop or Notification Center.
+- **Control:** open Control Center, click **Edit Controls**, search for Sleepless, and add **Prevent Sleep**. You can drag it into the menu bar from there too.
+
+### How they work
+
+The widget extension is sandboxed, so it can't run `pmset` or `sudo`. It only reads the live value from `IOPMrootDomain`, like the menu bar item. Clicking the widget or the control runs an App Intent that macOS delivers to the Sleepless app itself (`allowedExecutionTargets = .main`), and the app changes the setting exactly as its menu does: with the administrator dialog, or without a prompt if **Don’t Ask for Password** is on. As with the menu, macOS may remember the administrator authorization for a few minutes. The intent isn't listed in Shortcuts or Spotlight, and macOS only runs it while your Mac is unlocked.
+
+If Sleepless isn't running, macOS starts it in the background to run the intent. Afterwards macOS asks the app to quit once it's idle; Sleepless declines that request and stays in the menu bar, but any other quit works as before.
+
+Whenever the setting changes, whether from the widget, the control, the menu or Terminal, the running app reloads the widget and the control, so all three stay in step. Without the app running, the widget asks to refresh after 15 minutes, though macOS decides when it actually does.
+
+## Uninstall
+
+In the Sleepless menu, turn **Prevent Sleep** off if you want normal sleep back, and turn **Don’t Ask for Password** off if it’s on. Quit Sleepless, then:
+
+```bash
+make uninstall
+```
+
+It refuses to run while Sleepless is open or the sudoers rule still exists, so nothing is left behind. Removing the app also removes its widget and control.
+
+## Develop
+
+```bash
+make test
+```
+
+```bash
+make run
+```
+
+`make icon` regenerates `Resources/AppIcon.icns` from `scripts/make-icon.swift`.
+
+The toggle logic lives in the `SleeplessCore` library, separate from the AppKit UI in `Sleepless`.
+
+The widget build is an Xcode project generated from `project.yml` (`make xcode-project`); it isn't checked in, so regenerate it after adding files. It compiles the same `Sleepless` sources with the `WIDGETS` flag, plus `Sources/SleeplessIntents` (the App Intent, shared by the app and the extension) and `Sources/SleeplessWidgets` (the extension), and links `SleeplessCore` from the Swift package. `make build-widgets` builds it into `build/Widgets/Sleepless.app` without installing. `make build` and `make test` don't touch any of it and still need only the Command Line Tools.
