@@ -70,13 +70,13 @@ jobs:
 
       - name: Check the app
         run: |
-          app=build/Sleepless.app
-          lipo -archs "$app/Contents/MacOS/Sleepless" | tee /dev/stderr | grep -q arm64
-          lipo -archs "$app/Contents/MacOS/Sleepless" | grep -q x86_64
+          app=build/keepworking.app
+          lipo -archs "$app/Contents/MacOS/keepworking" | tee /dev/stderr | grep -q arm64
+          lipo -archs "$app/Contents/MacOS/keepworking" | grep -q x86_64
           codesign --verify --strict "$app"
 
       - name: Zip
-        run: ditto -c -k --keepParent build/Sleepless.app "$ZIP"
+        run: ditto -c -k --keepParent build/keepworking.app "$ZIP"
 
       - name: Publish to the "${{ env.RELEASE_TAG }}" release
         env:

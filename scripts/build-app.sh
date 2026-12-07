@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds build/Sleepless.app from the SwiftPM executable and signs it ad hoc.
+# Builds build/keepworking.app from the SwiftPM executable and signs it ad hoc.
 #   ./scripts/build-app.sh              for this Mac's chip
 #   UNIVERSAL=1 ./scripts/build-app.sh  for Apple Silicon and Intel
 set -euo pipefail
@@ -11,26 +11,26 @@ cd "$(dirname "$0")/.."
 if [ "${UNIVERSAL:-0}" = "1" ]; then
     slices=()
     for arch in arm64 x86_64; do
-        swift build -c release --product Sleepless --arch "$arch"
-        slices+=("$(swift build -c release --arch "$arch" --show-bin-path)/Sleepless")
+        swift build -c release --product keepworking --arch "$arch"
+        slices+=("$(swift build -c release --arch "$arch" --show-bin-path)/keepworking")
     done
     bin_dir=.build/universal
     mkdir -p "$bin_dir"
-    lipo -create "${slices[@]}" -output "$bin_dir/Sleepless"
+    lipo -create "${slices[@]}" -output "$bin_dir/keepworking"
 else
-    swift build -c release --product Sleepless
+    swift build -c release --product keepworking
     bin_dir=$(swift build -c release --show-bin-path)
 fi
 
-rm -rf build/Sleepless.app
-mkdir -p build/Sleepless.app/Contents/MacOS build/Sleepless.app/Contents/Resources
+rm -rf build/keepworking.app
+mkdir -p build/keepworking.app/Contents/MacOS build/keepworking.app/Contents/Resources
 
-cp "$bin_dir/Sleepless" build/Sleepless.app/Contents/MacOS/Sleepless
-cp Resources/Info.plist build/Sleepless.app/Contents/Info.plist
-cp Resources/AppIcon.icns build/Sleepless.app/Contents/Resources/AppIcon.icns
+cp "$bin_dir/keepworking" build/keepworking.app/Contents/MacOS/keepworking
+cp Resources/Info.plist build/keepworking.app/Contents/Info.plist
+cp Resources/AppIcon.icns build/keepworking.app/Contents/Resources/AppIcon.icns
 
-plutil -lint -s build/Sleepless.app/Contents/Info.plist
-codesign --force --sign - --timestamp=none build/Sleepless.app
-codesign --verify --strict build/Sleepless.app
+plutil -lint -s build/keepworking.app/Contents/Info.plist
+codesign --force --sign - --timestamp=none build/keepworking.app
+codesign --verify --strict build/keepworking.app
 
-echo "Built build/Sleepless.app"
+echo "Built build/keepworking.app"

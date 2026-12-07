@@ -9,7 +9,7 @@ enum TimerDialogs {
     static func customDuration(initial: TimerDuration, isReset: Bool) -> TimerDuration? {
         let alert = NSAlert()
         alert.messageText = "Custom Timer"
-        alert.informativeText = "Keep your Mac awake for up to 24 hours. Sleepless lets it sleep again when the timer ends."
+        alert.informativeText = "Keep your Mac awake for up to 24 hours. keepworking lets it sleep again when the timer ends."
 
         let startButton = alert.addButton(withTitle: isReset ? "Reset Timer" : "Start Timer")
         alert.addButton(withTitle: "Cancel")

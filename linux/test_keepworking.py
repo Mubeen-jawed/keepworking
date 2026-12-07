@@ -1,11 +1,11 @@
-"""Tests for the parts of Sleepless that don't need a desktop: python3 -m unittest test_sleepless.py"""
+"""Tests for the parts of keepworking that don't need a desktop: python3 -m unittest test_keepworking.py"""
 
 import os
 import tempfile
 import unittest
 from pathlib import Path
 
-import sleepless as s
+import keepworking as s
 
 
 class FakeBackend:
@@ -42,11 +42,11 @@ def fd_open(fd):
         return False
 
 
-class SleeplessTests(unittest.TestCase):
+class KeepworkingTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.dir = Path(self.tmp.name)
-        self.state_path = self.dir / "sleepless" / "state.json"
+        self.state_path = self.dir / "keepworking" / "state.json"
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -59,7 +59,7 @@ class SleeplessTests(unittest.TestCase):
         c = self.controller(backend)
         c.set_enabled(True)
         self.assertTrue(c.enabled)
-        self.assertEqual(backend.calls, [("handle-lid-switch:sleep:idle", "Sleepless", s.WHY, "block")])
+        self.assertEqual(backend.calls, [("handle-lid-switch:sleep:idle", "keepworking", s.WHY, "block")])
         self.assertTrue(s.State.load(self.state_path).enabled)
 
     def test_off_closes_the_lock_and_session_inhibit(self):
@@ -127,18 +127,18 @@ class SleeplessTests(unittest.TestCase):
         self.assertEqual(s.State.load(self.state_path), s.State())
 
     def test_autostart_entry(self):
-        path = self.dir / "autostart" / "sleepless.desktop"
+        path = self.dir / "autostart" / "keepworking.desktop"
         self.assertFalse(s.autostart_enabled(path))
         s.set_autostart(True, path)
         text = path.read_text()
         self.assertIn("Exec=", text)
-        self.assertIn("sleepless.py", text)
+        self.assertIn("keepworking.py", text)
         self.assertTrue(s.autostart_enabled(path))
         s.set_autostart(False, path)
         self.assertFalse(s.autostart_enabled(path))
 
     def test_icons_exist_for_every_state(self):
-        for name in ("sleepless-on", "sleepless-off", "sleepless-on-dark", "sleepless-off-dark"):
+        for name in ("keepworking-on", "keepworking-off", "keepworking-on-dark", "keepworking-off-dark"):
             self.assertTrue((s.ICON_DIR / f"{name}.svg").exists(), name)
 
 

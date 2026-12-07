@@ -30,7 +30,7 @@
   </Resources>
 
   <Applications>
-    <Application Id="keepworking" Executable="Sleepless.exe" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="keepworking" Executable="keepworking.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
         DisplayName="keepworking"
         Description="Keep your laptop working with the lid closed."
@@ -46,7 +46,7 @@
       <Extensions>
         <!-- Start with Windows. For desktop apps it's on after the first launch; users can turn it
              off in Settings > Apps > Startup (the app's "Start with Windows…" menu opens that page). -->
-        <desktop:Extension Category="windows.startupTask" Executable="Sleepless.exe" EntryPoint="Windows.FullTrustApplication">
+        <desktop:Extension Category="windows.startupTask" Executable="keepworking.exe" EntryPoint="Windows.FullTrustApplication">
           <desktop:StartupTask TaskId="keepworkingStartup" Enabled="true" DisplayName="keepworking" />
         </desktop:Extension>
       </Extensions>

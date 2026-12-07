@@ -10,7 +10,7 @@ namespace Sleepless;
 /// </summary>
 internal sealed class FlyoutForm : Form
 {
-    const int DesignWidth = 340;
+    const int DesignWidth = 384; // fits "Your PC keeps working with the lid closed" beside the switch
     const int DesignHeight = 140;
 
     readonly SleepController _controller;
@@ -217,12 +217,12 @@ internal sealed class FlyoutForm : Form
 
         bool on = _controller.IsEnabled;
 
-        // Header: cup + app name + one-line status
+        // Header: cup + app name, centred on the cup
         var iconRect = new RectangleF(S(18), S(17), S(20), S(20));
         Icons.DrawCup(g, iconRect, on ? _accent : p.Text, on);
-        TextRenderer.DrawText(g, Packaging.AppName, _titleFont, new Point(S(46), S(10)), p.Text, p.Background, TextFormatFlags.NoPadding);
-        string status = on ? "Your PC keeps working with the lid closed" : "Your PC sleeps normally";
-        TextRenderer.DrawText(g, status, _subFont, new Point(S(46), S(29)), p.SubText, p.Background, TextFormatFlags.NoPadding);
+        TextRenderer.DrawText(g, Packaging.AppName, _titleFont,
+            new Rectangle(S(46), S(17), S(200), S(20)), p.Text, p.Background,
+            TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter);
 
         // Card with the switch
         var card = CardRect;
@@ -238,13 +238,14 @@ internal sealed class FlyoutForm : Form
         var toggle = ToggleRect;
         int textLeft = card.Left + S(16);
         int textWidth = toggle.Left - S(12) - textLeft;
-        TextRenderer.DrawText(g, "Keep running when lid is closed", _labelFont,
+        string status = on ? "Your PC keeps working with the lid closed" : "Your PC sleeps normally";
+        TextRenderer.DrawText(g, status, _labelFont,
             new Rectangle(textLeft, card.Top + S(16), textWidth, S(20)), p.Text, cardColor,
             TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
 
         string detail = _controller.LastError is string err
             ? err
-            : on ? "On · apps and agents keep working" : "Off · closing the lid sleeps the PC";
+            : on ? "On" : "Off";
         TextRenderer.DrawText(g, detail, _subFont,
             new Rectangle(textLeft, card.Top + S(40), textWidth, S(18)),
             _controller.LastError != null ? p.Error : p.SubText, cardColor,

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Sleepless for Linux: a tray toggle that keeps your laptop working with the lid closed.
+keepworking for Linux: a tray toggle that keeps your laptop working with the lid closed.
 
-While the switch is on, Sleepless holds a systemd-logind inhibitor lock:
+While the switch is on, keepworking holds a systemd-logind inhibitor lock:
 
     what = handle-lid-switch:sleep:idle   mode = block
 
 logind then ignores the lid switch and refuses to suspend, so Claude Code, Codex, builds,
 downloads and any other agent keep running. The lock is a file descriptor owned by this
-process; the kernel closes it when Sleepless quits or crashes, so nothing is ever left on.
+process; the kernel closes it when keepworking quits or crashes, so nothing is ever left on.
 
 Desktop power managers (GNOME, KDE Plasma, Xfce) also get a regular suspend inhibition
 where they offer one, so their own idle-suspend timers stand down too.
@@ -26,8 +26,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Protocol
 
-APP_ID = "io.github.sleepless.Linux"
-APP_NAME = "Sleepless"
+APP_ID = "io.github.keepworking.Linux"
+APP_NAME = "keepworking"
 WHAT = "handle-lid-switch:sleep:idle"
 WHY = "Keep running when the lid is closed"
 
@@ -40,8 +40,10 @@ def config_dir() -> Path:
     return Path(base)
 
 
-STATE_FILE = config_dir() / "sleepless" / "state.json"
-AUTOSTART_FILE = config_dir() / "autostart" / "sleepless.desktop"
+STATE_FILE = config_dir() / "keepworking" / "state.json"
+# Where versions from before the rename (when the app was called Sleepless) kept it.
+LEGACY_STATE_FILE = config_dir() / "sleepless" / "state.json"
+AUTOSTART_FILE = config_dir() / "autostart" / "keepworking.desktop"
 
 
 # ── State ──────────────────────────────────────────────────────────────────────
@@ -53,6 +55,13 @@ class State:
 
     @classmethod
     def load(cls, path: Path = STATE_FILE) -> "State":
+        if path == STATE_FILE and not path.exists() and LEGACY_STATE_FILE.exists():
+            try:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                LEGACY_STATE_FILE.replace(path)
+                LEGACY_STATE_FILE.parent.rmdir()
+            except OSError:
+                pass
         try:
             data = json.loads(path.read_text())
             return cls(enabled=bool(data.get("enabled")), first_run_done=bool(data.get("first_run_done")))
@@ -86,7 +95,7 @@ def set_autostart(enabled: bool, path: Path = AUTOSTART_FILE) -> None:
             f"Name={APP_NAME}\n"
             "Comment=Keep your laptop working with the lid closed\n"
             f"Exec={launch_command()}\n"
-            f"Icon={ICON_DIR / 'sleepless-on.svg'}\n"
+            f"Icon={ICON_DIR / 'keepworking-on.svg'}\n"
             "Terminal=false\n"
             "X-GNOME-Autostart-enabled=true\n"
         )
@@ -97,7 +106,7 @@ def set_autostart(enabled: bool, path: Path = AUTOSTART_FILE) -> None:
 # ── Inhibitor ──────────────────────────────────────────────────────────────────
 
 class Backend(Protocol):
-    """The D-Bus calls Sleepless needs. Swapped for a fake in tests."""
+    """The D-Bus calls keepworking needs. Swapped for a fake in tests."""
 
     def logind_inhibit(self, what: str, who: str, why: str, mode: str) -> int: ...
     def session_inhibit(self, who: str, why: str) -> list[Callable[[], None]]: ...
@@ -220,7 +229,7 @@ class Controller:
         return self.inhibitor.held
 
     def restore_on_launch(self) -> None:
-        """If it was on when Sleepless last stopped (logout, crash, restart), turn it back on."""
+        """If it was on when keepworking last stopped (logout, crash, restart), turn it back on."""
         if self.state.enabled:
             self.set_enabled(True)
 
@@ -271,8 +280,8 @@ def load_indicator_module():
 
 
 def icon_name(on: bool) -> str:
-    suffix = "-dark" if os.environ.get("SLEEPLESS_DARK_ICON") == "1" else ""
-    return f"sleepless-{'on' if on else 'off'}{suffix}"
+    suffix = "-dark" if "1" in (os.environ.get("KEEPWORKING_DARK_ICON"), os.environ.get("SLEEPLESS_DARK_ICON")) else ""
+    return f"keepworking-{'on' if on else 'off'}{suffix}"
 
 
 class TrayUI:
@@ -307,7 +316,7 @@ class TrayUI:
         self.autostart_item.connect("toggled", self._on_autostart)
         menu.append(self.autostart_item)
 
-        quit_item = Gtk.MenuItem(label="Quit Sleepless")
+        quit_item = Gtk.MenuItem(label="Quit keepworking")
         quit_item.connect("activate", lambda *_: app.quit_from_menu())
         menu.append(quit_item)
         menu.show_all()
@@ -380,7 +389,7 @@ def main() -> int:
         from gi.repository import Gio, GLib, Gtk  # noqa: PLC0415
     except (ImportError, ValueError):
         sys.stderr.write(
-            "Sleepless needs PyGObject and GTK 3.\n"
+            "keepworking needs PyGObject and GTK 3.\n"
             "  Ubuntu/Debian: sudo apt install python3-gi gir1.2-gtk-3.0 gir1.2-ayatanaappindicator3-0.1\n"
             "  Fedora:        sudo dnf install python3-gobject gtk3 libayatana-appindicator-gtk3\n"
             "  Arch:          sudo pacman -S python-gobject gtk3 libayatana-appindicator\n")

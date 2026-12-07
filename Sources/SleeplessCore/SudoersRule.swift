@@ -101,7 +101,7 @@ public enum SudoersRule {
             if [ ! -e "$rule" ] && [ ! -L "$rule" ]; then exit 0; fi
             owner=$(/usr/bin/stat -f %u "$rule")
             if [ -L "$rule" ] || [ ! -f "$rule" ] || [ "$owner" != 0 ] || ! printf '%s\\n' \(quoted(lines)) | /usr/bin/cmp -s - "$rule"; then
-              echo '/etc/sudoers.d/sleepless was changed or wasn’t written by Sleepless, so it was left alone. Remove it yourself if you no longer need it.' >&2
+              echo '/etc/sudoers.d/sleepless was changed or wasn’t written by keepworking, so it was left alone. Remove it yourself if you no longer need it.' >&2
               exit 1
             fi
             /bin/rm -f "$rule"

@@ -1,4 +1,4 @@
-# Builds Sleepless.exe (~50 KB, .NET Framework 4.8, built into Windows 10/11) and the
+# Builds keepworking.exe (~50 KB, .NET Framework 4.8, built into Windows 10/11) and the
 # keepworking-setup.exe installer into windows\dist.
 #
 # Needs the .NET SDK (winget install Microsoft.DotNet.SDK.8) and Inno Setup

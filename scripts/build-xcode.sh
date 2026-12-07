@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds build/Widgets/Sleepless.app with the desktop widget and Control Center control
+# Builds build/Widgets/keepworking.app with the desktop widget and Control Center control
 # embedded. It has its own folder so the Command Line Tools build can't replace it.
 # Needs full Xcode (license accepted, macOS 27 SDK), XcodeGen, and a development team:
 # macOS only runs App Intents for apps signed with a Team ID, so ad hoc signing can't
@@ -75,7 +75,7 @@ fi
 export DEVELOPER_DIR=$developer_dir
 lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 products=build/DerivedData/Build/Products/Release
-app=build/Widgets/Sleepless.app
+app=build/Widgets/keepworking.app
 
 xcodegen generate --quiet
 xcodebuild -project Sleepless.xcodeproj -scheme Sleepless -configuration Release \
@@ -83,12 +83,12 @@ xcodebuild -project Sleepless.xcodeproj -scheme Sleepless -configuration Release
   -allowProvisioningUpdates DEVELOPMENT_TEAM="$team" -quiet build
 
 rm -rf "$app"
-ditto "$products/Sleepless.app" "$app"
+ditto "$products/keepworking.app" "$app"
 codesign --verify --deep --strict "$app"
 
 # xcodebuild registers what it builds with Launch Services. Unregister the build copies
 # so the widget gallery and Control Center only offer the installed app's extension.
-for copy in "$products/Sleepless.app" "$app"; do
+for copy in "$products/keepworking.app" "$app"; do
   "$lsregister" -u "$copy" 2> /dev/null || true
 done
 

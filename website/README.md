@@ -45,7 +45,7 @@ windows\build.ps1 -Website
 ```sh
 # Linux
 mkdir -p build/keepworking-linux/icons
-cp linux/sleepless.py linux/install.sh linux/README.md build/keepworking-linux/
+cp linux/keepworking.py linux/install.sh linux/README.md build/keepworking-linux/
 cp linux/icons/*.svg build/keepworking-linux/icons/
 tar -C build -czf website/public/downloads/keepworking-linux.tar.gz keepworking-linux
 ```

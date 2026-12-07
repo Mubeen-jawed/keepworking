@@ -3,7 +3,7 @@
 
 #define AppName "keepworking"
 #define AppVersion "1.0.0"
-#define AppExe "Sleepless.exe"
+#define AppExe "keepworking.exe"
 #define BuildDir "..\Sleepless\bin\Release\net48"
 
 [Setup]
@@ -45,7 +45,9 @@ Name: "{userprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; Comment: "Keep y
 
 [Registry]
 ; Start with Windows (the app's own "Start with Windows" menu item reads and writes this same value).
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Sleepless"; ValueData: """{app}\{#AppExe}"""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "keepworking"; ValueData: """{app}\{#AppExe}"""; Flags: uninsdeletevalue
+; Versions before the rename used a value named "Sleepless".
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "Sleepless"; ValueType: none; Flags: deletevalue
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "Start keepworking now"; Flags: nowait postinstall skipifsilent
@@ -54,7 +56,13 @@ Filename: "{app}\{#AppExe}"; Description: "Start keepworking now"; Flags: nowait
 ; Quit the app and put the user's normal lid/sleep setting back before files are removed.
 Filename: "{app}\{#AppExe}"; Parameters: "--quit"; Flags: runhidden waituntilterminated; RunOnceId: "QuitAndRestore"
 
+[InstallDelete]
+; The exe was called Sleepless.exe before the rename.
+Type: files; Name: "{app}\Sleepless.exe"
+Type: files; Name: "{app}\Sleepless.exe.config"
+
 [UninstallDelete]
+Type: filesandordirs; Name: "{localappdata}\keepworking"
 Type: filesandordirs; Name: "{localappdata}\Sleepless"
 
 [Code]
@@ -71,7 +79,7 @@ begin
   Exec(Exe, '--quit', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   if CheckForMutexes('Local\Sleepless.SingleInstance') then
   begin
-    Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM Sleepless.exe /IM keepworking-windows.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+    Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM keepworking.exe /IM Sleepless.exe /IM keepworking-windows.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
     Sleep(500);
     Exec(Exe, '--quit', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   end;

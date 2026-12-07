@@ -2,7 +2,7 @@
 
   <!--
     Targets .NET Framework 4.8, which is part of every supported Windows 10 and 11.
-    Users need nothing extra installed, and Sleepless.exe stays around 100 KB
+    Users need nothing extra installed, and keepworking.exe stays around 100 KB
     (a self-contained .NET 8 build of the same app is ~68 MB).
   -->
   <PropertyGroup>
@@ -12,12 +12,14 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>Sleepless</AssemblyName>
+    <AssemblyName>keepworking</AssemblyName>
     <RootNamespace>Sleepless</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <Version>1.0.0</Version>
-    <Product>Sleepless</Product>
+    <Product>keepworking</Product>
+    <AssemblyTitle>keepworking</AssemblyTitle>
+    <Company>keepworking</Company>
     <Description>Keep Windows running with the lid closed</Description>
     <DebugType>none</DebugType>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>

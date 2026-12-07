@@ -86,12 +86,12 @@ internal sealed class TrayApp : ApplicationContext
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
 
-        // A second launch of Sleepless.exe just opens this instance's flyout.
+        // A second launch of keepworking.exe just opens this instance's flyout.
         _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
         _showWait = ThreadPool.RegisterWaitForSingleObject(_showEvent,
             (_, _) => _invoker.Post(() => _flyout.ShowNear(Cursor.Position)), null, Timeout.Infinite, false);
 
-        // `Sleepless.exe --quit` (run by the uninstaller) asks this instance to quit and restore sleep.
+        // `keepworking.exe --quit` (run by the uninstaller) asks this instance to quit and restore sleep.
         _quitEvent = new EventWaitHandle(false, EventResetMode.AutoReset, QuitEventName);
         _quitWait = ThreadPool.RegisterWaitForSingleObject(_quitEvent,
             (_, _) => _invoker.Post(Quit), null, Timeout.Infinite, true);

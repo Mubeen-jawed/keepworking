@@ -5,7 +5,7 @@ let package = Package(
     name: "Sleepless",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "Sleepless", targets: ["Sleepless"]),
+        .executable(name: "keepworking", targets: ["Sleepless"]),
         .library(name: "SleeplessCore", targets: ["SleeplessCore"]),
     ],
     targets: [

@@ -39,7 +39,7 @@ targets:
       - target: SleeplessWidgets
     settings:
       base:
-        PRODUCT_NAME: Sleepless
+        PRODUCT_NAME: keepworking
         PRODUCT_BUNDLE_IDENTIFIER: com.suhelmakkad.sleepless
         INFOPLIST_FILE: Resources/Info.plist
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) WIDGETS

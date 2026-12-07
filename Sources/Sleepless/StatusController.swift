@@ -15,7 +15,7 @@ final class StatusController: NSObject, NSMenuDelegate, NSMenuItemValidation {
     private let editPresetsItem = NSMenuItem(title: "Edit Timer Presets…", action: nil, keyEquivalent: "")
     private let passwordFreeItem = NSMenuItem(title: "Don’t Ask for Password", action: nil, keyEquivalent: "")
     private let openAtLoginItem = NSMenuItem(title: "Open at Login", action: nil, keyEquivalent: "")
-    private let quitItem = NSMenuItem(title: "Quit Sleepless", action: nil, keyEquivalent: "q")
+    private let quitItem = NSMenuItem(title: "Quit keepworking", action: nil, keyEquivalent: "q")
 
     /// The confirmed live setting; `nil` until read, or if it can't be read.
     private var sleepDisabled: Bool?
@@ -294,12 +294,12 @@ final class StatusController: NSObject, NSMenuDelegate, NSMenuItemValidation {
             status = "Couldn’t read the sleep setting"
         }
 
-        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Sleepless, \(status.lowercased())")
+        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "keepworking, \(status.lowercased())")
         image?.isTemplate = true
 
         statusItem.button?.image = image
         statusItem.button?.appearsDisabled = sleepDisabled == nil
-        statusItem.button?.toolTip = "Sleepless — \(status)"
+        statusItem.button?.toolTip = "keepworking — \(status)"
 
         // A running timer: a new choice replaces it, or it can go away and leave sleep prevented.
         let hasTimer = sleepDisabled == true && deadline != nil
@@ -407,8 +407,8 @@ final class StatusController: NSObject, NSMenuDelegate, NSMenuItemValidation {
 
         if !ran {
             let prompt = target
-                ? "Sleepless wants to keep your Mac awake, even with the lid closed."
-                : "Sleepless wants to let your Mac sleep again."
+                ? "keepworking wants to keep your Mac awake, even with the lid closed."
+                : "keepworking wants to let your Mac sleep again."
 
             let outcome = await runAsAdministrator(
                 PmsetCommand.commandLine(sleepDisabled: target),
@@ -435,7 +435,7 @@ final class StatusController: NSObject, NSMenuDelegate, NSMenuItemValidation {
 
         showError(
             "Couldn’t Confirm the Change",
-            "macOS saved the change but hasn’t confirmed it’s in effect. Until the Sleepless menu says “\(confirmation)”, assume \(fallback)."
+            "macOS saved the change but hasn’t confirmed it’s in effect. Until the keepworking menu says “\(confirmation)”, assume \(fallback)."
         )
         return .notApplied
     }
@@ -628,15 +628,15 @@ final class StatusController: NSObject, NSMenuDelegate, NSMenuItemValidation {
         case .refused:
             // Nothing changed, so whatever timer or warning there was still stands.
             (deadline, timerEndFailed) = previous
-            showError(Self.timerErrorTitle, "Sleepless couldn’t change the setting without a password. Turn Don’t Ask for Password off and on again, then try again.")
+            showError(Self.timerErrorTitle, "keepworking couldn’t change the setting without a password. Turn Don’t Ask for Password off and on again, then try again.")
         case .unconfirmed:
             // macOS may still apply it later, and then nothing would end it, so undo
             // it. The Off is the last setting saved, so it wins even if macOS is slow
             // to confirm it.
             if await applySilently(sleepDisabled: false) == .applied {
-                showError(Self.timerErrorTitle, "macOS didn’t confirm that sleep is prevented, so Sleepless let your Mac sleep normally again.")
+                showError(Self.timerErrorTitle, "macOS didn’t confirm that sleep is prevented, so keepworking let your Mac sleep normally again.")
             } else {
-                showError(Self.timerErrorTitle, "macOS hasn’t confirmed the change. Until the Sleepless menu says “Sleeps normally.” or shows a timer, assume your Mac may not sleep.")
+                showError(Self.timerErrorTitle, "macOS hasn’t confirmed the change. Until the keepworking menu says “Sleeps normally.” or shows a timer, assume your Mac may not sleep.")
             }
         }
     }
@@ -658,7 +658,7 @@ final class StatusController: NSObject, NSMenuDelegate, NSMenuItemValidation {
             // Keeps timers on time without holding off sleep itself.
             timerActivity = ProcessInfo.processInfo.beginActivity(
                 options: .userInitiatedAllowingIdleSystemSleep,
-                reason: "Allowing sleep when the Sleepless timer ends"
+                reason: "Allowing sleep when the keepworking timer ends"
             )
         }
 
@@ -737,7 +737,7 @@ final class StatusController: NSObject, NSMenuDelegate, NSMenuItemValidation {
 
         let alert = NSAlert()
         alert.messageText = "Turn off Don’t Ask for Password?"
-        alert.informativeText = "Your timer can’t end without it, so Sleepless will cancel the timer. Your Mac stays awake until you turn Prevent Sleep off."
+        alert.informativeText = "Your timer can’t end without it, so keepworking will cancel the timer. Your Mac stays awake until you turn Prevent Sleep off."
         alert.addButton(withTitle: "Cancel Timer and Turn Off")
         alert.addButton(withTitle: "Cancel")
 
@@ -751,12 +751,12 @@ final class StatusController: NSObject, NSMenuDelegate, NSMenuItemValidation {
         // A file this app didn't write. The removal script leaves it alone unless
         // it's exactly what Sleepless would write, so don't promise the menu removes it.
         guard !SudoersRule.exists else {
-            showError(errorTitle, "/etc/sudoers.d/sleepless already exists, but Sleepless didn’t set it up, so it won’t rely on it. Remove the file, then try again.")
+            showError(errorTitle, "/etc/sudoers.d/sleepless already exists, but keepworking didn’t set it up, so it won’t rely on it. Remove the file, then try again.")
             return nil
         }
 
         guard let script = SudoersRule.installScript(for: username) else {
-            showError(errorTitle, "Sleepless can’t write a sudoers rule for the account name “\(username)”.")
+            showError(errorTitle, "keepworking can’t write a sudoers rule for the account name “\(username)”.")
             return nil
         }
 
@@ -778,7 +778,7 @@ final class StatusController: NSObject, NSMenuDelegate, NSMenuItemValidation {
 
         if forTimer {
             alert.messageText = "Let timers end without a password?"
-            alert.informativeText = "When a timer ends, Sleepless allows sleep again, often while you’re away with the lid closed. That only works if it doesn’t need your password.\n\n" + rule
+            alert.informativeText = "When a timer ends, keepworking allows sleep again, often while you’re away with the lid closed. That only works if it doesn’t need your password.\n\n" + rule
             alert.addButton(withTitle: "Allow and Start Timer")
         } else {
             alert.messageText = "Turn sleep on and off without a password?"
@@ -797,7 +797,7 @@ final class StatusController: NSObject, NSMenuDelegate, NSMenuItemValidation {
     private func installPasswordFreeAccess(_ script: String, errorTitle: String) async -> Bool {
         let outcome = await runAsAdministrator(
             script,
-            prompt: "Sleepless wants to stop asking for your password when you turn sleep on or off.",
+            prompt: "keepworking wants to stop asking for your password when you turn sleep on or off.",
             errorTitle: errorTitle
         )
 
@@ -812,13 +812,13 @@ final class StatusController: NSObject, NSMenuDelegate, NSMenuItemValidation {
         let username = NSUserName()
 
         guard let script = SudoersRule.removalScript(for: username) else {
-            showError("Password-Free Access Is Still On", "Sleepless can’t check the sudoers rule for the account name “\(username)”.")
+            showError("Password-Free Access Is Still On", "keepworking can’t check the sudoers rule for the account name “\(username)”.")
             return
         }
 
         let outcome = await runAsAdministrator(
             script,
-            prompt: "Sleepless wants to ask for your password again when you turn sleep on or off.",
+            prompt: "keepworking wants to ask for your password again when you turn sleep on or off.",
             errorTitle: "Password-Free Access Is Still On"
         )
 
@@ -901,13 +901,13 @@ final class StatusController: NSObject, NSMenuDelegate, NSMenuItemValidation {
 
         if sleepDisabled == true && deadline != nil {
             alert.messageText = "Your Mac still won’t sleep"
-            alert.informativeText = "Quitting cancels your timer, so sleep stays off after Sleepless quits, even with the lid closed."
+            alert.informativeText = "Quitting cancels your timer, so sleep stays off after keepworking quits, even with the lid closed."
         } else if sleepDisabled == true {
             alert.messageText = "Your Mac still won’t sleep"
-            alert.informativeText = "Sleep stays off after Sleepless quits, even with the lid closed."
+            alert.informativeText = "Sleep stays off after keepworking quits, even with the lid closed."
         } else {
-            alert.messageText = "Sleepless can’t confirm your Mac will sleep"
-            alert.informativeText = "macOS isn’t reporting the live sleep setting, so sleep may still be off after Sleepless quits, even with the lid closed."
+            alert.messageText = "keepworking can’t confirm your Mac will sleep"
+            alert.informativeText = "macOS isn’t reporting the live sleep setting, so sleep may still be off after keepworking quits, even with the lid closed."
 
             if deadline != nil {
                 alert.informativeText += " Quitting also cancels your timer."

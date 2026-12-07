@@ -32,7 +32,6 @@ A tray / menu bar switch built for the "close the lid, let the agent finish" mom
 
 - The site is a single hero section: headline, short copy, three download buttons (Windows, macOS, Linux). The right side is reserved for a product video the user will add later.
 - Download buttons download the app for that OS directly.
-- The in-app name is still "Sleepless" in the current builds; the product name is **keepworking**.
 
 ## Brand Commitments
 
@@ -42,7 +41,7 @@ A tray / menu bar switch built for the "close the lid, let the agent finish" mom
 
 ## Evidence on Hand
 
-- Windows build: `windows/dist/Sleepless.exe`.
+- Windows build: `windows/dist/keepworking-setup.exe`.
 - Linux source package: `linux/`.
 - No macOS binary is built yet (needs a Mac). No testimonials, user counts, press or benchmarks exist; do not invent them.
 - Product video: to be supplied by the user.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs keepworking for macOS (Sleepless.app) and opens it.
+# Installs keepworking for macOS (keepworking.app) and opens it.
 #
 #   curl -fsSL https://keepworking.revenuelyft.com/install-mac.sh | bash
 #
@@ -12,7 +12,7 @@ main() {
     set -euo pipefail
 
     local url="${KEEPWORKING_URL:-https://github.com/Mubeen-jawed/keepworking/releases/download/macos-latest/keepworking-macos.zip}"
-    local app_name="Sleepless.app"
+    local app_name="keepworking.app"
 
     say()  { printf '\033[1m%s\033[0m\n' "$*"; }
     fail() { printf '\033[31mError:\033[0m %s\n' "$*" >&2; exit 1; }
@@ -44,21 +44,31 @@ main() {
         mkdir -p "$dest"
     fi
 
-    if pgrep -x Sleepless >/dev/null 2>&1; then
-        say "Closing the running copy…"
-        osascript -e 'tell application "Sleepless" to quit' >/dev/null 2>&1 || true
-        for _ in 1 2 3 4 5 6 7 8 9 10; do
-            pgrep -x Sleepless >/dev/null 2>&1 || break
-            sleep 0.5
-        done
-        pkill -x Sleepless 2>/dev/null || true
-    fi
+    # The app was called Sleepless before the rename; close and replace that too.
+    local proc
+    for proc in keepworking Sleepless; do
+        if pgrep -x "$proc" >/dev/null 2>&1; then
+            say "Closing the running copy…"
+            osascript -e "tell application \"$proc\" to quit" >/dev/null 2>&1 || true
+            for _ in 1 2 3 4 5 6 7 8 9 10; do
+                pgrep -x "$proc" >/dev/null 2>&1 || break
+                sleep 0.5
+            done
+            pkill -x "$proc" 2>/dev/null || true
+        fi
+    done
 
     say "Installing to $dest…"
     rm -rf "${dest:?}/$app_name"
     ditto "$tmp/unpacked/$app_name" "$dest/$app_name"
     # Downloaded with curl, so it isn't quarantined; clear it anyway in case something added it.
     xattr -dr com.apple.quarantine "$dest/$app_name" 2>/dev/null || true
+    local old
+    for old in "/Applications/Sleepless.app" "$HOME/Applications/Sleepless.app"; do
+        if [ -d "$old" ] && [ -w "$(dirname "$old")" ]; then
+            rm -rf "$old"
+        fi
+    done
 
     open "$dest/$app_name"
 

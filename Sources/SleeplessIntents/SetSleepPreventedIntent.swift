@@ -61,11 +61,11 @@ enum SleepIntentError: Error, CustomLocalizedStringResourceConvertible {
     var localizedStringResource: LocalizedStringResource {
         switch self {
         case .appUnavailable:
-            "Open Sleepless to change the sleep setting."
+            "Open keepworking to change the sleep setting."
         case .busy:
-            "Sleepless is already changing the sleep setting."
+            "keepworking is already changing the sleep setting."
         case .notApplied:
-            "Sleepless couldn’t change the sleep setting."
+            "keepworking couldn’t change the sleep setting."
         }
     }
 }

@@ -55,7 +55,7 @@ $bin = Join-Path $root 'Sleepless\bin\Release\net48'
 # --- stage the package contents
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force $stage | Out-Null
-Copy-Item "$bin\Sleepless.exe", "$bin\Sleepless.exe.config" $stage
+Copy-Item "$bin\keepworking.exe", "$bin\keepworking.exe.config" $stage
 Copy-Item (Join-Path $root 'store\Assets') $stage -Recurse
 
 $manifest = Get-Content (Join-Path $root 'store\AppxManifest.template.xml') -Raw

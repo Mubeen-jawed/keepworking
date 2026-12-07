@@ -1,7 +1,7 @@
 using System.Diagnostics;
 
 // Small helpers so the app builds against .NET Framework 4.8, which ships with every supported
-// Windows 10 and 11. That keeps Sleepless.exe tiny with nothing extra for users to install.
+// Windows 10 and 11. That keeps keepworking.exe tiny with nothing extra for users to install.
 
 namespace System.Runtime.CompilerServices
 {
