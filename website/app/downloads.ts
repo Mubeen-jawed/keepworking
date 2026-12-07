@@ -10,6 +10,14 @@ export type Download = {
   name: string;
   href: string | null;
   fileName?: string;
+  /**
+   * A store page (e.g. the Microsoft Store listing). When set, the button opens it instead of
+   * downloading `href`, and the hint offers `href` as a direct download for people without the store.
+   */
+  storeUrl?: string | null;
+  storeName?: string;
+  /** Hint shown instead of `hint` while `storeUrl` is in use. */
+  storeHint?: string;
   /** A Terminal install command, used instead of a file download. */
   command?: string;
   /** Shown under the buttons when this platform is detected. */
@@ -22,7 +30,12 @@ export const downloads: Download[] = [
     name: "Windows",
     href: "/downloads/keepworking-setup.exe",
     fileName: "keepworking-setup.exe",
-    hint: "Windows 10 & 11 · 2 MB installer · Just install it and use from task bar at the bottom right",
+    hint: "Windows 10 & 11 Â· 2 MB installer Â· Just install it and use from task bar at the bottom right",
+    // Paste the Microsoft Store link here once the app is live, e.g.
+    // "https://apps.microsoft.com/detail/9XXXXXXXXXXX". Until then the button downloads the installer.
+    storeUrl: null,
+    storeName: "Microsoft Store",
+    storeHint: "Windows 10 & 11 Â· free, installs in one click. Then use it from the taskbar at the bottom right.",
   },
   {
     platform: "macos",

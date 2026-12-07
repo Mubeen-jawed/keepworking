@@ -23,11 +23,11 @@ export default function Home() {
       <main className={styles.hero}>
         <div className={styles.copy}>
           <h1 className={styles.title}>
-            Close the lid.
+            Your Agent Works
             <br />
-            Your agent{" "}
+            While Your
             <span className={styles.mark}>
-              keeps working.
+              System Sleeps
               <svg
                 className={styles.underline}
                 viewBox="0 0 300 18"
@@ -43,8 +43,7 @@ export default function Home() {
           </h1>
 
           <p className={styles.lede}>
-            Keep working with claude, codex or any AI agent even when your
-            laptop is sleeping.
+            Keep working with claude, codex or any AI agent even when the laptop lid is down.
           </p>
 
           <DownloadButtons />

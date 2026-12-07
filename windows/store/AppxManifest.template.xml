@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Store package manifest. build-msix.ps1 fills the {{...}} values from identity.json. -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap desktop rescap">
+
+  <Identity
+    Name="{{IdentityName}}"
+    Publisher="{{Publisher}}"
+    Version="{{Version}}"
+    ProcessorArchitecture="neutral" />
+
+  <Properties>
+    <DisplayName>keepworking</DisplayName>
+    <PublisherDisplayName>{{PublisherDisplayName}}</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Keep your laptop working with the lid closed, so AI agents like Claude Code and Codex finish the job.</Description>
+  </Properties>
+
+  <Dependencies>
+    <!-- 1809 or later: .NET Framework 4.8 is built in from 1903, and is installed on 1809 by Windows Update. -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application Id="keepworking" Executable="Sleepless.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="keepworking"
+        Description="Keep your laptop working with the lid closed."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile
+          Wide310x150Logo="Assets\Wide310x150Logo.png"
+          Square71x71Logo="Assets\Square71x71Logo.png"
+          Square310x310Logo="Assets\Square310x310Logo.png"
+          ShortName="keepworking" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- Start with Windows. For desktop apps it's on after the first launch; users can turn it
+             off in Settings > Apps > Startup (the app's "Start with Windows…" menu opens that page). -->
+        <desktop:Extension Category="windows.startupTask" Executable="Sleepless.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="keepworkingStartup" Enabled="true" DisplayName="keepworking" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- A regular desktop (Win32) app: needed for the tray icon and the power-plan calls. -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

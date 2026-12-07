@@ -108,6 +108,12 @@ button.button:active {
   margin: 0;
 }
 
+.alt {
+  color: var(--moss);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+
 /* The macOS Terminal command: a dark strip like a terminal line, with its own copy button. */
 .command {
   display: flex;

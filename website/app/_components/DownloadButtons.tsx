@@ -85,14 +85,26 @@ export function DownloadButtons() {
               </span>
               <span className={styles.text}>
                 <span className={styles.small}>
-                  {d.href ? "Download for" : d.command ? (copied && shown === d ? "Copied for" : "Install on") : "Coming soon"}
+                  {d.storeUrl ? (d.storeName ?? "Get it for") : d.href ? "Download for" : d.command ? (copied && shown === d ? "Copied for" : "Install on") : "Coming soon"}
                 </span>
                 <span className={styles.name}>{d.name}</span>
               </span>
             </>
           );
           let control;
-          if (d.href) {
+          if (d.storeUrl) {
+            control = (
+              <a
+                className={`${styles.button} ${primary ? styles.primary : ""}`}
+                href={d.storeUrl}
+                target="_blank"
+                rel="noopener"
+                aria-label={`Get keepworking for ${d.name} from the ${d.storeName ?? "store"}`}
+              >
+                {content}
+              </a>
+            );
+          } else if (d.href) {
             control = (
               <a
                 className={`${styles.button} ${primary ? styles.primary : ""}`}
@@ -132,7 +144,15 @@ export function DownloadButtons() {
         {shown ? (
           <>
             <p>
-              <strong>{shown.name}:</strong> {shown.hint}
+              <strong>{shown.name}:</strong> {shown.storeUrl ? (shown.storeHint ?? shown.hint) : shown.hint}
+              {shown.storeUrl && shown.href && (
+                <>
+                  {" "}
+                  <a className={styles.alt} href={shown.href} download={shown.fileName}>
+                    Or download the installer
+                  </a>
+                </>
+              )}
             </p>
             {shown.command && (
               <CommandLine command={shown.command} copied={copied} onCopy={() => void copy(shown.command!)} />

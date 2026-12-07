@@ -1,0 +1,7 @@
+{
+  "_readme": "Copy these three values from Partner Center > your app > Product management > Product identity, then run windows\build-msix.ps1.",
+  "IdentityName": "MubeenJawed.keepworking",
+  "Publisher": "CN=FA4338D2-6DA0-4C3D-9175-251B69113CAA",
+  "PublisherDisplayName": "Mubeen Jawed",
+  "Version": "1.0.0.0"
+}

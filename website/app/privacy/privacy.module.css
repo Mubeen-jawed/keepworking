@@ -1,0 +1,55 @@
+.page {
+  min-height: 100dvh;
+  padding: clamp(2rem, 6vh, 4.5rem) 1.25rem clamp(3rem, 8vh, 6rem);
+}
+
+.doc {
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  background: var(--paper);
+  border-radius: 6px;
+  box-shadow: 0 1px 0 rgb(34 38 26 / 0.08), 0 18px 40px -24px rgb(34 38 26 / 0.45);
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 1.5rem;
+  color: var(--moss-soft);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--clay);
+}
+
+.doc h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 5vw, 2.6rem);
+  line-height: 1.1;
+}
+
+.date {
+  margin: 0.5rem 0 1.75rem;
+  color: var(--moss-soft);
+  font-size: 0.9rem;
+}
+
+.doc h2 {
+  margin: 2rem 0 0.4rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.25rem;
+}
+
+.doc p {
+  margin: 0 0 0.9rem;
+  max-width: 65ch;
+}
+
+.doc a:not(.back) {
+  color: var(--clay-deep);
+}

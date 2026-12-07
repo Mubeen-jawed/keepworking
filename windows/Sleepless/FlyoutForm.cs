@@ -40,8 +40,8 @@ internal sealed class FlyoutForm : Form
         KeyPreview = true;
         AutoScaleMode = AutoScaleMode.None;
         DoubleBuffered = true;
-        Text = "Sleepless";
-        AccessibleName = "Sleepless";
+        Text = Packaging.AppName;
+        AccessibleName = Packaging.AppName;
 
         _animation.Tick += (_, _) => StepAnimation();
         _controller.Changed += OnControllerChanged;
@@ -220,7 +220,7 @@ internal sealed class FlyoutForm : Form
         // Header: cup + app name + one-line status
         var iconRect = new RectangleF(S(18), S(17), S(20), S(20));
         Icons.DrawCup(g, iconRect, on ? _accent : p.Text, on);
-        TextRenderer.DrawText(g, "Sleepless", _titleFont, new Point(S(46), S(10)), p.Text, p.Background, TextFormatFlags.NoPadding);
+        TextRenderer.DrawText(g, Packaging.AppName, _titleFont, new Point(S(46), S(10)), p.Text, p.Background, TextFormatFlags.NoPadding);
         string status = on ? "Your PC keeps working with the lid closed" : "Your PC sleeps normally";
         TextRenderer.DrawText(g, status, _subFont, new Point(S(46), S(29)), p.SubText, p.Background, TextFormatFlags.NoPadding);
 

@@ -35,31 +35,35 @@ internal sealed class TrayApp : ApplicationContext
         _flyout = new FlyoutForm(_controller);
 
         _toggleItem = new ToolStripMenuItem("Keep running when lid is closed", null, (_, _) => _controller.SetEnabled(!_controller.IsEnabled));
-        _startupItem = new ToolStripMenuItem("Start with Windows", null, (_, _) => ToggleStartup());
+        // Store build: Windows runs the package's startup task, which the user controls in Settings.
+        _startupItem = Packaging.IsPackaged
+            ? new ToolStripMenuItem("Start with Windows…", null, (_, _) => OpenStartupSettings())
+            : new ToolStripMenuItem("Start with Windows", null, (_, _) => ToggleStartup());
         var menu = new ContextMenuStrip();
         menu.Items.Add(_toggleItem);
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(_startupItem);
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(new ToolStripMenuItem("Quit Sleepless", null, (_, _) => Quit()));
+        menu.Items.Add(new ToolStripMenuItem("Quit " + Packaging.AppName, null, (_, _) => Quit()));
         menu.Opening += (_, _) =>
         {
             _toggleItem.Checked = _controller.IsEnabled;
-            _startupItem.Checked = Startup.IsEnabled;
+            if (!Packaging.IsPackaged) _startupItem.Checked = Startup.IsEnabled;
         };
 
         _tray = new NotifyIcon { ContextMenuStrip = menu, Visible = false };
         _tray.MouseUp += OnTrayMouseUp;
 
         // First launch: start with Windows by default, like a system tray utility should.
+        // (The Store package declares its own startup task, enabled by default.)
         bool firstRun = !state.FirstRunDone;
         if (firstRun)
         {
-            TrySetStartup(true);
+            if (!Packaging.IsPackaged) TrySetStartup(true);
             state.FirstRunDone = true;
             StateStore.Save(state);
         }
-        else
+        else if (!Packaging.IsPackaged)
         {
             Startup.RefreshPathIfEnabled();
         }
@@ -69,9 +73,11 @@ internal sealed class TrayApp : ApplicationContext
         _tray.Visible = true;
 
         if (firstRun)
-            _tray.ShowBalloonTip(8000, "Sleepless is running",
+            _tray.ShowBalloonTip(10000, Packaging.AppName + " is running",
                 "Click the cup near the clock to keep your PC working with the lid closed. " +
-                "If you can't see it, click ^ and drag it onto the taskbar.", ToolTipIcon.Info);
+                "If you can't see it, click ^ and drag it onto the taskbar." +
+                // A Store app can't run anything when it's uninstalled, so it can't put the lid setting back then.
+                (Packaging.IsPackaged ? " Turn the switch off before you uninstall." : ""), ToolTipIcon.Info);
 
         _watchdog.Tick += (_, _) => _controller.Refresh();
         _watchdog.Start();
@@ -110,19 +116,25 @@ internal sealed class TrayApp : ApplicationContext
         Icons.Destroy(oldHandle);
 
         _tray.Text = _controller.LastError != null
-            ? "Sleepless: couldn't change the lid setting"
-            : on ? "Sleepless: On, keeps working with the lid closed"
-                 : "Sleepless: Off, sleeps normally";
+            ? Packaging.AppName + ": couldn't change the lid setting"
+            : on ? Packaging.AppName + ": On, keeps working with the lid closed"
+                 : Packaging.AppName + ": Off, sleeps normally";
     }
 
     void ToggleStartup() => TrySetStartup(!Startup.IsEnabled);
+
+    static void OpenStartupSettings()
+    {
+        try { System.Diagnostics.Process.Start("ms-settings:startupapps"); }
+        catch { System.Diagnostics.Process.Start("taskmgr.exe", "/0 /startup"); }
+    }
 
     void TrySetStartup(bool enabled)
     {
         try { Startup.Set(enabled); }
         catch (Exception ex)
         {
-            _tray.ShowBalloonTip(5000, "Sleepless", "Couldn't change Start with Windows: " + ex.Message, ToolTipIcon.Warning);
+            _tray.ShowBalloonTip(5000, Packaging.AppName, "Couldn't change Start with Windows: " + ex.Message, ToolTipIcon.Warning);
         }
     }
 

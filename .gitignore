@@ -11,3 +11,4 @@ windows/dist/
 
 # Linux app
 __pycache__/
+windows/.tools/

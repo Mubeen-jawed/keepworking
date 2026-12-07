@@ -71,7 +71,7 @@ begin
   Exec(Exe, '--quit', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   if CheckForMutexes('Local\Sleepless.SingleInstance') then
   begin
-    Exec(ExpandConstant('{sys}	askkill.exe'), '/F /IM Sleepless.exe /IM keepworking-windows.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+    Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM Sleepless.exe /IM keepworking-windows.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
     Sleep(500);
     Exec(Exe, '--quit', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   end;
