@@ -84,7 +84,7 @@ jobs:
         run: |
           notes="Latest macOS build of keepworking (commit ${GITHUB_SHA::7}).
 
-          Install: curl -fsSL https://keepworking.revenuelyft.com/install-mac.sh | bash"
+          Install: curl -fsSL https://raw.githubusercontent.com/Mubeen-jawed/keepworking/main/website/public/install-mac.sh | bash"
           if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release create "$RELEASE_TAG" --title "keepworking for macOS" --notes "$notes" --target "$GITHUB_SHA" --latest=false
           else

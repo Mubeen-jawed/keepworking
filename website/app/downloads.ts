@@ -43,7 +43,7 @@ export const downloads: Download[] = [
     href: null,
     // A Terminal install isn't quarantined, so Gatekeeper doesn't block the unnotarized app.
     // The app is built by .github/workflows/macos.yml; the script is public/install-mac.sh.
-    command: "curl -fsSL https://keepworking.revenuelyft.com/install-mac.sh | bash",
+    command: "curl -fsSL https://raw.githubusercontent.com/Mubeen-jawed/keepworking/main/website/public/install-mac.sh | bash",
     hint: "macOS 14 or newer. Paste this in Terminal:",
   },
   {

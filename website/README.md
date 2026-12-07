@@ -27,7 +27,7 @@ Each button's target is set in `app/downloads.ts`:
 | --- | --- | --- |
 | Windows | `public/downloads/keepworking-setup.exe` | 2 MB per-user installer; no admin, no extra runtime. |
 | Linux | `public/downloads/keepworking-linux.tar.gz` | Unpack, then `sh install.sh`. |
-| macOS | `public/install-mac.sh` (Terminal command) | The button copies `curl -fsSL https://keepworking.revenuelyft.com/install-mac.sh \| bash`. The script downloads the app from the `macos-latest` GitHub release, which `.github/workflows/macos.yml` builds. A Terminal download isn't quarantined, so Gatekeeper doesn't block the unnotarized app. |
+| macOS | `public/install-mac.sh` (Terminal command) | The button copies `curl -fsSL https://raw.githubusercontent.com/Mubeen-jawed/keepworking/main/website/public/install-mac.sh \| bash`. The script downloads the app from the `macos-latest` GitHub release, which `.github/workflows/macos.yml` builds. A Terminal download isn't quarantined, so Gatekeeper doesn't block the unnotarized app. |
 
 To host the files elsewhere, for example as GitHub release assets, set each `href` to the full URL.
 

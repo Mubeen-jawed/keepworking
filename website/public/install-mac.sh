@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs keepworking for macOS (keepworking.app) and opens it.
 #
-#   curl -fsSL https://keepworking.revenuelyft.com/install-mac.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Mubeen-jawed/keepworking/main/website/public/install-mac.sh | bash
 #
 # Downloads the latest build from GitHub, replaces any older copy, and launches it.
 # Re-run it any time to update. Nothing here needs sudo.

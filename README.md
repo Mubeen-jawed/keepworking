@@ -14,7 +14,7 @@ keepworking puts a cup in your menu bar. It steams while sleep is prevented, so 
 **Quickest:** paste this in Terminal. It downloads the latest build, installs it in Applications and opens it:
 
 ```sh
-curl -fsSL https://keepworking.revenuelyft.com/install-mac.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Mubeen-jawed/keepworking/main/website/public/install-mac.sh | bash
 ```
 
 GitHub Actions builds that copy (`.github/workflows/macos.yml`) as a universal app for Apple Silicon and Intel, and publishes it to the `macos-latest` release. It's signed ad hoc, not notarized. That's fine for a Terminal install, but a zip downloaded in a browser would be blocked by Gatekeeper.
