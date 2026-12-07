@@ -58,7 +58,7 @@ main() {
         fi
     done
 
-    say "Installing to $dest…"
+    say "Installing to ${dest}…"
     rm -rf "${dest:?}/$app_name"
     ditto "$tmp/unpacked/$app_name" "$dest/$app_name"
     # Downloaded with curl, so it isn't quarantined; clear it anyway in case something added it.
